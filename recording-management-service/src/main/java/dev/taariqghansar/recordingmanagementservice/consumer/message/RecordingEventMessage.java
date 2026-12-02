@@ -4,7 +4,7 @@ import java.time.OffsetDateTime;
 
 public record RecordingEventMessage(
         String eventType,
-        String eventId,
+        String callSessionId,
         String deviceId,
         OffsetDateTime timestamp
 ) {}

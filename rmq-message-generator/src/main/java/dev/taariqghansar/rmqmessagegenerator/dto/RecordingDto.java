@@ -7,7 +7,7 @@ import java.time.OffsetDateTime;
 @Builder
 public record RecordingDto (
         String eventType,
-        String eventId,
+        String callSessionId,
         String deviceId,
         OffsetDateTime timestamp
 ) {}

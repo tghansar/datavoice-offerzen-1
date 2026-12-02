@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -14,18 +13,18 @@ public class RecordingEventService {
 
     private final RecordingEventProducer recordingEventProducer;
 
-    public RecordingDto startRecordingEvent(String deviceId) {
-        return publishEvent(deviceId, "StartRecording");
+    public RecordingDto startRecordingEvent(String deviceId, String callSessionId) {
+        return publishEvent(deviceId, "StartRecording", callSessionId);
     }
 
-    public RecordingDto stopRecordingEvent(String deviceId) {
-        return publishEvent(deviceId, "StopRecording");
+    public RecordingDto stopRecordingEvent(String deviceId, String callSessionId) {
+        return publishEvent(deviceId, "StopRecording", callSessionId);
     }
 
-    private RecordingDto publishEvent(String deviceId, String eventType) {
+    private RecordingDto publishEvent(String deviceId, String eventType, String callSessionId) {
         var event = RecordingDto.builder()
                 .eventType(eventType)
-                .eventId(UUID.randomUUID().toString())
+                .callSessionId(callSessionId)
                 .deviceId(deviceId)
                 .timestamp(OffsetDateTime.now())
                 .build();

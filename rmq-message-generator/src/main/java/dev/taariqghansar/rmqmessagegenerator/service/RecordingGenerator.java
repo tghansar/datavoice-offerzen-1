@@ -3,41 +3,39 @@ package dev.taariqghansar.rmqmessagegenerator.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
-@Service
+@Component
 @RequiredArgsConstructor
 public class RecordingGenerator {
 
-    private final RecordingEventService recordingEventService;
-
     private static final int MAX_DEVICE_ID = 20;
-    private static final double DUPLICATE_EVENT_CHANCE = 0.15;
 
-    private final Set<String> activeDeviceIds = new HashSet<>();
+    private final Map<String, String> activeSessions = new HashMap<>();
+
+    private final RecordingEventService recordingEventService;
 
     @Scheduled(fixedDelay = 5000)
     public synchronized void generateRandomEvent() {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        String deviceId = "device-id-" + random.nextInt(1, MAX_DEVICE_ID + 1);
-        boolean isActive = activeDeviceIds.contains(deviceId);
-        boolean generateDuplicate = random.nextDouble() < DUPLICATE_EVENT_CHANCE;
+        String deviceId = "device-id-" + ThreadLocalRandom.current().nextInt(1, MAX_DEVICE_ID + 1);
+        String callSessionId = activeSessions.get(deviceId);
 
-        if (isActive && !generateDuplicate) {
-            activeDeviceIds.remove(deviceId);
-            log.info("Generated stop event: {}", recordingEventService.stopRecordingEvent(deviceId));
-        } else if (isActive) {
-            log.info("Generated duplicate start event: {}", recordingEventService.startRecordingEvent(deviceId));
-        } else if (generateDuplicate) {
-            log.info("Generated duplicate stop event: {}", recordingEventService.stopRecordingEvent(deviceId));
-        } else {
-            activeDeviceIds.add(deviceId);
-            log.info("Generated start event: {}", recordingEventService.startRecordingEvent(deviceId));
+        if (callSessionId == null) {
+            callSessionId = UUID.randomUUID().toString();
+            recordingEventService.startRecordingEvent(deviceId, callSessionId);
+            activeSessions.put(deviceId, callSessionId);
+            log.info("start event for {}", deviceId);
+            return;
         }
+
+        recordingEventService.stopRecordingEvent(deviceId, callSessionId);
+        activeSessions.remove(deviceId);
+        log.info("stop event for {}", deviceId);
     }
 }
