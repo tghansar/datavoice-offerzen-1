@@ -10,7 +10,7 @@ CREATE TABLE recording_management.recording_session
     event_type VARCHAR(255),
     device_id  VARCHAR(255),
     is_session_active BOOLEAN,
-    call_id    VARCHAR(255),
+    call_session_id    VARCHAR(255),
     start_time TIMESTAMP WITH TIME ZONE,
     end_time   TIMESTAMP WITH TIME ZONE,
     CONSTRAINT recording_session_pkey PRIMARY KEY (id)
@@ -19,5 +19,5 @@ CREATE TABLE recording_management.recording_session
 ALTER SEQUENCE recording_management.recording_session_sequence
     OWNED BY recording_management.recording_session.id;
 
-CREATE INDEX recording_session_device_id_idx
-    ON recording_management.recording_session (device_id);
+CREATE INDEX recording_session_call_session_id_idx
+    ON recording_management.recording_session (call_session_id);

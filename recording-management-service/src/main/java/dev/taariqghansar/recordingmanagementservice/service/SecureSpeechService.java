@@ -49,7 +49,7 @@ public class SecureSpeechService {
 
     public SpeechTranscriptionResponse transcribe(SpeechTranscriptionRequest request) {
         validateRequest(request);
-        RecordingSession recording = recordingSessionRepository.findByCallId(request.recordingId())
+        RecordingSession recording = recordingSessionRepository.findByCallSessionId(request.recordingId())
                 .orElseThrow(() -> new RecordingNotFoundException(
                         "Recording not found with call ID: " + request.recordingId()));
         if (!Boolean.FALSE.equals(recording.getIsSessionActive())

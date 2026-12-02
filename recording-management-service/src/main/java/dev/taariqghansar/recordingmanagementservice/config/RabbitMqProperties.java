@@ -8,6 +8,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Setter
 @ConfigurationProperties(prefix = "rabbitmq.queue")
 public class RabbitMqProperties {
-    private String recordingEvents;
     private String locationPings;
 }

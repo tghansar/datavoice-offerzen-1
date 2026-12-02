@@ -1,5 +1,6 @@
 package dev.taariqghansar.recordingmanagementservice.mapper;
 
+import dev.taariqghansar.recordingmanagementservice.consumer.message.RecordingEventMessage;
 import dev.taariqghansar.recordingmanagementservice.dto.RecordingSessionDto;
 import dev.taariqghansar.recordingmanagementservice.entity.RecordingSession;
 import org.mapstruct.Mapper;
@@ -13,6 +14,13 @@ public interface RecordingSessionMapper {
     @Mapping(target = "startTime", ignore = true)
     @Mapping(target = "speechContent", ignore = true)
     RecordingSession toEntity(RecordingSessionDto recordingSessionDto);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "startTime", ignore = true)
+    @Mapping(target = "speechContent", ignore = true)
+    @Mapping(target = "isSessionActive", ignore = true)
+    @Mapping(target = "endTime", ignore = true)
+    RecordingSession toEntity(RecordingEventMessage message);
 
     RecordingSessionDto toDto(RecordingSession recordingSession);
 

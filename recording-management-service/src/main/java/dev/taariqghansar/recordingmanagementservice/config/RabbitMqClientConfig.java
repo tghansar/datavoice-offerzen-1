@@ -11,9 +11,4 @@ public class RabbitMqClientConfig {
     public Queue deviceLocationQueue(RabbitMqProperties rabbitMqProperties) {
         return new Queue(rabbitMqProperties.getLocationPings(), true);
     }
-
-    @Bean
-    public Queue recordingEventsQueue(RabbitMqProperties rabbitMqProperties) {
-        return new Queue(rabbitMqProperties.getRecordingEvents(), true);
-    }
 }

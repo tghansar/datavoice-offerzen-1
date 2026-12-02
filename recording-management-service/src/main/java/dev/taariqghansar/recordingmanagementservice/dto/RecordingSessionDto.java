@@ -8,7 +8,7 @@ public record RecordingSessionDto(
         String eventType,
         String deviceId,
         Boolean isSessionActive,
-        String callId,
+        String callSessionId,
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
         OffsetDateTime startTime,
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")

@@ -1,5 +1,6 @@
 package dev.taariqghansar.recordingmanagementservice.service;
 
+import dev.taariqghansar.recordingmanagementservice.consumer.message.RecordingEventMessage;
 import dev.taariqghansar.recordingmanagementservice.dto.RecordingSessionDto;
 import dev.taariqghansar.recordingmanagementservice.entity.RecordingSession;
 import dev.taariqghansar.recordingmanagementservice.exception.RecordingNotFoundException;
@@ -13,15 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.security.SecureRandom;
 
 @Slf4j
 @RequiredArgsConstructor
 @Service
 public class RecordingSessionService {
-
-    private static final String CALL_ID_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final RecordingSessionRepository recordingSessionRepository;
     private final RecordingSessionMapper recordingSessionMapper;
@@ -34,46 +31,36 @@ public class RecordingSessionService {
     }
 
     @Transactional
-    public void startSession(String deviceId, OffsetDateTime startTime) {
-        if (recordingSessionRepository.findByDeviceIdAndIsSessionActiveTrue(deviceId).isPresent()) {
-            log.warn("Ignoring start event for device {} because a session is already active", deviceId);
+    public void startSession(RecordingEventMessage message) {
+        if (recordingSessionRepository.existsByCallSessionId(message.callSessionId())) {
+            log.warn("Ignoring duplicate recording start for call session ID {}", message.callSessionId());
             return;
         }
+
         var entity = RecordingSession.builder()
-                .eventType("StartRecording")
-                .deviceId(deviceId)
                 .isSessionActive(true)
-                .startTime(startTime)
+                .eventType(message.eventType())
+                .callSessionId(message.callSessionId())
+                .deviceId(message.deviceId())
+                .startTime(message.timestamp())
                 .build();
-        recordingSessionRepository.save(entity);
-        recordingSessionFileWriter.startWriting(deviceId, startTime);
+        recordingSessionRepository.saveAndFlush(entity);
+        recordingSessionFileWriter.startWriting(message.deviceId(), message.timestamp());
     }
 
     @Transactional
-    public void stopSession(String deviceId, OffsetDateTime endTime) {
-        var activeSession = recordingSessionRepository.findByDeviceIdAndIsSessionActiveTrue(deviceId);
+    public void stopSession(RecordingEventMessage message) {
+        var activeSession = recordingSessionRepository.findByCallSessionId(message.callSessionId());
         if (activeSession.isEmpty()) {
-            log.warn("Ignoring stop event for device {} because no session is active", deviceId);
+            log.warn("Ignoring stop event for device {} because no session is active", message.deviceId());
             return;
         }
         var entity = activeSession.get();
+        if (entity.getIsSessionActive() == false) {return;}
         entity.setEventType("StopRecording");
         entity.setIsSessionActive(false);
-        entity.setCallId(generateCallId());
-        entity.setEndTime(endTime);
-        recordingSessionFileWriter.stopWriting(deviceId);
-    }
-
-    private String generateCallId() {
-        var callId = new StringBuilder(19);
-        callId.append("call-");
-        for (int i = 0; i < 12; i++) {
-            if (i == 4 || i == 8) {
-                callId.append('-');
-            }
-            callId.append(CALL_ID_CHARACTERS.charAt(RANDOM.nextInt(CALL_ID_CHARACTERS.length())));
-        }
-        return callId.toString();
+        entity.setEndTime(message.timestamp());
+        recordingSessionFileWriter.stopWriting(message.deviceId());
     }
 
     public List<RecordingSessionDto> getAll() {
