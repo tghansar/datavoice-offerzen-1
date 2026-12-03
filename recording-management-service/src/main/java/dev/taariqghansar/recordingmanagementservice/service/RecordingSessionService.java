@@ -52,11 +52,14 @@ public class RecordingSessionService {
     public void stopSession(RecordingEventMessage message) {
         var activeSession = recordingSessionRepository.findByCallSessionId(message.callSessionId());
         if (activeSession.isEmpty()) {
-            log.warn("Ignoring stop event for device {} because no session is active", message.deviceId());
+            log.warn("Ignoring stop event for device {} because call session does not exist", message.deviceId());
             return;
         }
         var entity = activeSession.get();
-        if (entity.getIsSessionActive() == false) {return;}
+        if (entity.getIsSessionActive() == false) {
+            log.warn("Ignoring stop event for device {} because call session is inactive", message.deviceId());
+            return;
+        }
         entity.setEventType("StopRecording");
         entity.setIsSessionActive(false);
         entity.setEndTime(message.timestamp());
