@@ -26,7 +26,10 @@ public class RecordingSessionQueueConsumer {
     private final ObjectMapper objectMapper;
     private final RecordingSessionService recordingSessionService;
 
-    @RabbitListener(queues = "${rabbitmq.queue}")
+    @RabbitListener(
+            queues = "${rabbitmq.recording-events.queue}",
+            containerFactory = "manualAckListenerContainerFactory"
+    )
     public void onMessage(Message message,
                           Channel channel,
                           @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) throws IOException {
